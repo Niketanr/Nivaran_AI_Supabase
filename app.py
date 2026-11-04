@@ -52,12 +52,41 @@ class Services:
 
 def build_services(cfg: Config) -> Services:
     crypto = security.Crypto(cfg.encryption_key)
-    storage = Storage(cfg.database_path, cfg.upload_dir, crypto, cfg.retention_days, database_url=cfg.database_url, supabase_url=cfg.supabase_url, supabase_key=cfg.supabase_service_role_key, storage_bucket=cfg.supabase_storage_bucket)
+
+    storage = Storage(
+        cfg.database_path,
+        cfg.upload_dir,
+        crypto,
+        cfg.retention_days,
+        database_url=cfg.database_url,
+        supabase_url=cfg.supabase_url,
+        supabase_key=cfg.supabase_service_role_key,
+        storage_bucket=cfg.supabase_storage_bucket
+    )
+
     storage.init_db()
+
     llm = LlmClient(cfg)
-    return Services(cfg=cfg, crypto=crypto, storage=storage, llm=llm, asr=asr.AsrService(cfg, llm), engine=dialogue.DialogueEngine(cfg, llm),
-                    docs=documents.DocumentService(cfg, storage, llm), alerts=alerts.AlertService(cfg), limiter=security.RateLimiter(),
-                    locks=dialogue.SessionLocks(), throttle=security.LoginThrottle(), tts=tts_mod.TtsService(cfg))
+
+    return Services(
+        cfg=cfg,
+        crypto=crypto,
+        storage=storage,
+        llm=llm,
+        asr=asr.AsrService(cfg, llm),
+        engine=dialogue.DialogueEngine(cfg, llm),
+        docs=documents.DocumentService(
+            cfg,
+            storage,
+            llm,
+            inline=bool(os.environ.get("VERCEL")) or cfg.testing
+        ),
+        alerts=alerts.AlertService(cfg),
+        limiter=security.RateLimiter(),
+        locks=dialogue.SessionLocks(),
+        throttle=security.LoginThrottle(),
+        tts=tts_mod.TtsService(cfg)
+    )
 
 
 def svc() -> Services:
