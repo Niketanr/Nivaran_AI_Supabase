@@ -1,9 +1,17 @@
 {
-  "version": 2,
-  "builds": [
-    { "src": "api/index.py", "use": "@vercel/python", "config": { "maxLambdaSize": "500mb" } }
-  ],
-  "routes": [
-    { "src": "/(.*)", "dest": "api/index.py" }
+  "services": {
+    "nivaran": {
+      "root": "./",
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "nivaran"
+      }
+    }
   ]
 }
