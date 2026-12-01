@@ -1,0 +1,39 @@
+services:
+  nivaran-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile.vercel
+
+    container_name: nivaran-ai
+
+    ports:
+      - "3000:8000"
+
+    environment:
+      APP_DEBUG: ${APP_DEBUG:-1}
+      APP_TESTING: ${APP_TESTING:-0}
+
+      SECRET_KEY: ${SECRET_KEY:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+      ASR_ENGINE: ${ASR_ENGINE:-auto}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      WHISPER_DEVICE: ${WHISPER_DEVICE:-cpu}
+
+      TTS_ENGINE: ${TTS_ENGINE:-edge}
+
+      DATABASE_PATH: /app/instance/voice_health.db
+      UPLOAD_DIR: /app/instance/uploads
+
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+
+    volumes:
+      - nivaran_data:/app/instance
+
+    restart: unless-stopped
+
+volumes:
+  nivaran_data:
